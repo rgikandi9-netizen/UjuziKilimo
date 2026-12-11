@@ -1,0 +1,31 @@
+name: AEC app checks
+
+on:
+  push:
+    branches: ["main", "fix/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate package metadata
+        run: node -e "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'))"
+      - name: Run browser logic tests
+        run: npm test
+      - name: Run static lint
+        run: npm run lint
+      - name: Build static app
+        run: npm run build
+      - name: Run CSV export tests
+        run: |
+          python -m pip install pytest
+          python -m pytest -q
